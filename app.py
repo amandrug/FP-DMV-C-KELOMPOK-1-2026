@@ -224,8 +224,8 @@ html(f"""
 <div>
 <span class="badge"><i></i>FINAL PROJECT · DATA MINING &amp; VISUALISASI</span>
 <div class="t">Baca risiko jantung <span class="grad">sebelum terlambat.</span></div>
-<div class="s">CardioScope memakai Random Forest yang sudah diadu dengan Decision Tree dan KNN untuk memperkirakan risiko serangan jantung dari tujuh data klinis. Geser nilainya, lihat hasilnya berubah seketika.</div>
-<div class="team"><span>Kelompok 3</span><span>Nur Habibah Putri Nastiti</span><span>Amanda Salsabiila Supriyatmo</span><span>Nanda Wardhana</span></div>
+<div class="s">CardioScope memakai Random Forest yang sudah dicompare dengan Decision Tree dan KNN untuk memperkirakan risiko serangan jantung dari tujuh data klinis. Geser nilainya, lihat hasilnya berubah seketika.</div>
+<div class="team"><span>Kelompok 1</span><span>Nur Habibah Putri Nastiti (5003241158)</span><span>Amanda Salsabiila Supriyatmo (5003241174)</span><span>Nanda Wardhana (5003241205)</span></div>
 </div>
 <div class="glass monitor">
 <div class="mon-top"><span>CARDIOSCOPE · MONITOR</span><span><b>●</b> ONLINE</span></div>
@@ -243,7 +243,7 @@ tab1, tab_story, tab2, tab3, tab4, tab_why = st.tabs(["✦ Ringkasan", "📖 Cer
 
 # --------------------------------------------------------------------- Ringkasan
 with tab1:
-    html('<div class="eyebrow">// PERJALANAN DATA</div><div class="sec">Dari data mentah ke prediksi</div>'
+    html('<div class="eyebrow">// MILESTONE DATA</div><div class="sec">Dari data mentah ke prediksi</div>'
          '<div class="sub">Enam tahap analisis, dengan data uji yang disisihkan sejak awal supaya evaluasinya jujur.</div>')
     html("""
 <div class="glass" style="padding:26px 18px 22px"><div class="road">
@@ -264,7 +264,7 @@ with tab1:
 <div class="glass find"><div class="e">🌀</div><div class="h">Plot twist</div><div class="d"><span class="big grad">158 bpm</span><br>rata-rata detak jantung maks. pasien risiko tinggi, lebih tinggi dari risiko rendah.</div></div>
 </div>
 """)
-    html('<div class="warn">🩺 <div><b>Catatan:</b> CardioScope adalah alat bantu skrining berbasis pola statistik, bukan pengganti diagnosis tenaga medis.</div></div>')
+    html('<div class="warn">🩺 <div><b>Catatan:</b> CardioScope adalah alat bantu screening berbasis pola statistik, bukan pengganti diagnosis tenaga medis.</div></div>')
 
 # ------------------------------------------------------------------ Cerita Data
 from scipy.stats import chi2_contingency  # noqa: E402
@@ -337,8 +337,8 @@ def bab(no, pertanyaan, opsi, benar, tampil, insight):
 
 with tab_story:
     html(STORY_CSS)
-    html('<div class="eyebrow">// MODE CERITA</div><div class="sec">Tebak dulu, baru lihat datanya</div>'
-         '<div class="sub">Lima pertanyaan dari data 296 pasien. Pilih tebakanmu, buka jawabannya, dan lihat seberapa jago intuisimu.</div>')
+    html('<div class="eyebrow">// STORY MODE</div><div class="sec">Tebak dulu, baru lihat datanya</div>'
+         '<div class="sub">Lima pertanyaan dari data 296 pasien. Pilih tebakanmu, buka jawabannya, dan lihat seberapa jago intuisimu!</div>')
     if df is None:
         st.warning("File output/dataset_bersih.xlsx tidak ditemukan.")
     else:
@@ -486,8 +486,8 @@ with tab2:
                 fig = go.Figure(go.Bar(x=kor.values, y=[f"{NAMA[i]} ({i})" for i in kor.index], orientation="h",
                                        marker=dict(color=[PINK if x > 0 else CYAN for x in kor.values], cornerradius=8),
                                        text=[f"{x:+.2f}" for x in kor.values], textposition="outside", cliponaxis=False))
-                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target (merah muda = searah, biru = berlawanan)")
-                st.plotly_chart(gaya(fig, 470, "Siapa paling dekat dengan target?"), width="stretch")
+                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target (pink = searah, biru = berlawanan)")
+                st.plotly_chart(gaya(fig, 470, "Siapa yang paling dekat dengan target?"), width="stretch")
         with k4:
             with st.container(key="kartu_kategori"):
                 c = st.selectbox("Variabel kategorik", CAT_ALL, index=6, format_func=lambda x: f"{NAMA[x]} ({x})")
@@ -511,7 +511,7 @@ with tab2:
 
 # ------------------------------------------------------------------------- Model
 with tab3:
-    html('<div class="eyebrow">// ADU MODEL</div><div class="sec">Siapa juaranya?</div>'
+    html('<div class="eyebrow">// ADU MODEL</div><div class="sec">Siapa nih juaranya?</div>'
          '<div class="sub">Pemenang ditentukan dari nested cross validation di data latih, karena lebih stabil daripada satu kali uji pada 60 pasien.</div>')
     if nested is not None:
         juara = nested["f1"].idxmax()
@@ -683,7 +683,7 @@ with tab4:
                 fig.update_xaxes(title=f"{NAMA[pilih]} {SATUAN.get(pilih, '')}".strip())
                 fig.update_layout(showlegend=False)
                 st.plotly_chart(gaya(fig, 320), width="stretch")
-                st.caption("Nilai lain dibuat tetap, hanya variabel terpilih yang digeser. Area merah muda = zona risiko tinggi.")
+                st.caption("Nilai lain dibuat tetap, hanya variabel terpilih yang digeser. Area pink = zona risiko tinggi.")
     st.caption("Hasil ini simulasi berbasis model statistik dan bukan diagnosis medis.")
 
 # ---------------------------------------------------------------------- Kenapa?
@@ -701,7 +701,7 @@ with tab_why:
         with st.container(key="kartu_kontrib"):
             html('<div class="why-h">Fitur mana yang paling berpengaruh?</div>'
                  '<div class="why-s">Setiap fitur pasien ini diganti bergantian dengan nilai seluruh pasien di data, lalu dilihat seberapa besar probabilitasnya berubah. '
-                 'Batang merah muda mendorong risiko naik, batang biru menurunkannya.</div>')
+                 'Batang pink mendorong risiko naik, batang biru menurunkannya.</div>')
             if df is not None:
                 basis = df[fitur].reset_index(drop=True)
                 kontrib = {}
@@ -727,7 +727,7 @@ with tab_why:
 
     with k2:
         with st.container(key="kartu_vote"):
-            html('<div class="why-h">Voting di dalam hutan</div>'
+            html('<div class="why-h">Voting di dalam forest</div>'
                  '<div class="why-s">Random Forest berisi banyak pohon keputusan. Setiap titik di bawah adalah satu pohon, '
                  'warnanya menunjukkan ke mana pohon itu condong untuk pasien ini.</div>')
             if hasattr(model, "estimators_"):
@@ -769,4 +769,4 @@ with tab_why:
                  f'Keputusan pohon #{no}: {p_leaf:.0%} pasien serupa berisiko tinggi → {"Risiko tinggi" if p_leaf > .5 else "Risiko rendah"}</div></div>')
 
 
-html('<div class="foot">Dibuat dengan ♥ oleh Kelompok 3 · Final Project Data Mining dan Visualisasi</div>')
+html('<div class="foot">Dibuat dengan ♥ oleh Kelompok 1 · Final Project Data Mining dan Visualisasi</div>')
