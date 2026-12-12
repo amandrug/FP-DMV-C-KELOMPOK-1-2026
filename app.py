@@ -222,7 +222,7 @@ auc_uji = info["metrik_uji"].get("ROC-AUC", 0)
 html(f"""
 <div class="hero">
 <div>
-<span class="badge"><i></i>FINAL PROJECT · DATA MINING &amp; VISUALISASI</span>
+<span class="badge"><i></i>FINAL PROJECT · DATA MINING &amp; VISUALISASI KELAS C</span>
 <div class="t">Baca risiko jantung <span class="grad">sebelum terlambat.</span></div>
 <div class="s">CardioScope memakai Random Forest yang sudah dicompare dengan Decision Tree dan KNN untuk memperkirakan risiko serangan jantung dari tujuh data klinis. Geser nilainya, lihat hasilnya berubah seketika.</div>
 <div class="team"><span>Kelompok 1</span><span>Nur Habibah Putri Nastiti (5003241158)</span><span>Amanda Salsabiila Supriyatmo (5003241174)</span><span>Nanda Wardhana (5003241205)</span></div>
@@ -769,4 +769,4 @@ with tab_why:
                  f'Keputusan pohon #{no}: {p_leaf:.0%} pasien serupa berisiko tinggi → {"Risiko tinggi" if p_leaf > .5 else "Risiko rendah"}</div></div>')
 
 
-html('<div class="foot">Dibuat dengan ♥ oleh Kelompok 1 · Final Project Data Mining dan Visualisasi</div>')
+html('<div class="foot">Dibuat dengan ♥ oleh Kelompok 1 · Final Project Data Mining dan Visualisasi C</div>')
