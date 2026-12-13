@@ -10,7 +10,7 @@ st.set_page_config(page_title="CardioScope · Prediksi Resiko Serangan Jantung",
 
 # ------------------------------------------------------------------ palet neon
 BG, PANEL, TXT, DIM = "#09090B", "#111114", "#F4F4F5", "#A1A1AA"
-CYAN, VIOLET, PINK, AMBER, LIME = "#2DD4BF", "#818CF8", "#F43F5E", "#FBBF24", "#2DD4BF"
+CYAN, VIOLET, PINK, AMBER, LIME = "#60A5FA", "#C084FC", "#F43F5E", "#FBBF24", "#60A5FA"
 WARNA_KELAS = {"Resiko tinggi": PINK, "Resiko rendah": CYAN}
 WARNA_MODEL = {"Decision Tree": AMBER, "Random Forest": PINK, "KNN": VIOLET}
 
@@ -169,6 +169,11 @@ button[data-baseweb="tab"][aria-selected="true"], [role="tab"][aria-selected="tr
 .chip { background: #16161A !important; border-color: #2A2A31 !important; color: #D4D4D8 !important; }
 .chip.rose { background: rgba(244,63,94,.12) !important; border-color: rgba(244,63,94,.35) !important; color: #FB7185 !important; }
 .chip .dot { box-shadow: 0 0 8px #F43F5E; }
+.mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mtile { background: #0E0E11; border: 1px solid #1E1E24; border-radius: 12px; padding: 14px 16px; }
+.mtile .k { font-size: .8rem; color: #A1A1AA; }
+.mtile .v { font-family: 'Geist Mono', monospace !important; font-size: 1.7rem; font-weight: 600; color: #F4F4F5; line-height: 1.2; margin-top: 2px; }
+.mtile .n { font-size: .8rem; color: #71717A; margin-top: 2px; }
 [data-testid="stExpander"] details { background: #111114; border-color: #232329; border-radius: 14px; }
 </style>
 """
@@ -225,6 +230,13 @@ def muat_excel(path, **kwargs):
 
 
 model, fitur, info = muat_model()
+
+
+@st.cache_data
+def proba_semua(data):
+    return model.predict_proba(data[fitur])[:, 1]
+
+
 df = muat_excel("output/dataset_bersih.xlsx")
 nested = muat_excel("output/hasil_nested_cv.xlsx", index_col=0)
 uji = muat_excel("output/hasil_evaluasi_data_uji.xlsx", index_col=0)
@@ -297,12 +309,12 @@ STORY_CSS = """
 .chap .no { font-family: 'Geist Mono', monospace !important; font-size: .76rem; font-weight: 600; color: #F43F5E; background: rgba(244,63,94,.12); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
 .chap .q { font-size: 1.15rem; font-weight: 600; color: #F4F4F5; letter-spacing: -.2px; }
 .ans { border-radius: 12px; padding: 12px 16px; margin: 12px 0 6px; font-size: .95rem; line-height: 1.6; color: #F4F4F5; animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
-.ans.ok { background: rgba(45,212,191,.10); border: 1px solid rgba(45,212,191,.35); }
+.ans.ok { background: rgba(96,165,250,.10); border: 1px solid rgba(96,165,250,.35); }
 .ans.no { background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.35); }
 .prog { display: flex; gap: 6px; margin: 2px 0 6px; }
 .prog span { flex: 1; height: 6px; border-radius: 999px; background: #232329; }
 .prog span.on { background: #71717A; }
-.prog span.ok { background: #2DD4BF; }
+.prog span.ok { background: #60A5FA; }
 .prog-l { font-size: .85rem; color: #A1A1AA; margin-bottom: 18px; }
 .final { text-align: center; padding: 24px 20px; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
 .final .big { font-family: 'Geist Mono', monospace !important; font-size: 2.8rem; font-weight: 600; color: #F4F4F5; line-height: 1.1; }
@@ -506,8 +518,8 @@ with tab2:
                 fig = go.Figure(go.Bar(x=kor.values, y=[f"{NAMA[i]} ({i})" for i in kor.index], orientation="h",
                                        marker=dict(color=[PINK if x > 0 else CYAN for x in kor.values], cornerradius=8),
                                        text=[f"{x:+.2f}" for x in kor.values], textposition="outside", cliponaxis=False))
-                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target (merah = searah, biru = berlawanan)")
-                st.plotly_chart(gaya(fig, 470, "Variabel mana yang paling berkorelasi dengan target?"), width="stretch")
+                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target")
+                st.plotly_chart(gaya(fig, 470, "Korelasi tiap variabel dengan target"), width="stretch")
         with k4:
             with st.container(key="kartu_kategori"):
                 c = st.selectbox("Variabel kategorik", CAT_ALL, index=6, format_func=lambda x: f"{NAMA[x]} ({x})")
@@ -518,7 +530,27 @@ with tab2:
                                        customdata=p["count"], hovertemplate="Kategori %{x}<br>Resiko tinggi %{y:.0%}<br>n = %{customdata}<extra></extra>"))
                 fig.update_xaxes(type="category", title=f"Kategori {c}")
                 fig.update_yaxes(tickformat=".0%", range=[0, 1.15], title="Proporsi resiko tinggi")
-                st.plotly_chart(gaya(fig, 380, "Proporsi pasien resiko tinggi di tiap kategori"), width="stretch")
+                st.plotly_chart(gaya(fig, 380, "Resiko tinggi per kategori"), width="stretch")
+
+        with st.container(key="kartu_scatter"):
+            html('<div class="why-h">Cari pola sendiri</div>'
+                 '<div class="why-s">Pilih dua variabel untuk dipetakan, lalu saring pasien berdasarkan rentang usia. Setiap titik mewakili satu pasien.</div>')
+            sx, sy, su = st.columns([1, 1, 1.4])
+            xv = sx.selectbox("Sumbu X", NUM_ALL, index=0, format_func=lambda c: f"{NAMA[c]} ({c})", key="sc_x")
+            yv = sy.selectbox("Sumbu Y", NUM_ALL, index=3, format_func=lambda c: f"{NAMA[c]} ({c})", key="sc_y")
+            umin, umax = int(d["age"].min()), int(d["age"].max())
+            umur = su.slider("Rentang usia", umin, umax, (umin, umax), key="sc_umur")
+            dd = d[(d["age"] >= umur[0]) & (d["age"] <= umur[1])]
+            fig = go.Figure()
+            for kelas in ["Resiko tinggi", "Resiko rendah"]:
+                sub = dd[dd["kelas"] == kelas]
+                fig.add_trace(go.Scatter(x=sub[xv], y=sub[yv], mode="markers", name=f"{kelas} ({len(sub)} pasien)",
+                                         marker=dict(size=9, color=WARNA_KELAS[kelas], opacity=.8, line=dict(color=BG, width=1)),
+                                         hovertemplate=f"{NAMA[xv]} %{{x}}<br>{NAMA[yv]} %{{y}}<extra>{kelas}</extra>"))
+            fig.update_xaxes(title=f"{NAMA[xv]} {SATUAN.get(xv, '')}".strip())
+            fig.update_yaxes(title=f"{NAMA[yv]} {SATUAN.get(yv, '')}".strip())
+            st.plotly_chart(gaya(fig, 440), width="stretch")
+            st.caption(f"Menampilkan {len(dd)} dari {len(d)} pasien. Klik nama kelas di legenda untuk menyembunyikan atau menampilkannya.")
 
         with st.expander("Lihat heatmap korelasi lengkap dan dataset bersih"):
             kor_all = d[NUM_ALL + CAT_ALL + ["output"]].corr()
@@ -594,6 +626,39 @@ with tab3:
                                    insidetextfont=dict(color="#FFFFFF", family="Geist")))
             fig.update_xaxes(title="Rata-rata ranking: semakin pendek semakin penting")
             st.plotly_chart(gaya(fig, 470, "Hasil seleksi fitur: 7 fitur terpilih"), width="stretch")
+
+    if df is not None:
+        with st.container(key="kartu_ambang"):
+            html('<div class="why-h">Coba geser ambang keputusannya</div>'
+                 '<div class="why-s">Secara default, model menyebut pasien beresiko tinggi kalau probabilitasnya minimal 50%. '
+                 'Kalau ambang ini diturunkan, makin banyak pasien beresiko yang tertangkap, tapi salah alarmnya juga ikut naik. Geser dan lihat sendiri trade-off-nya.</div>')
+            amb = st.slider("Ambang probabilitas", 0.10, 0.90, 0.50, 0.05, key="ambang")
+            pr = proba_semua(df)
+            yt = df["output"].values
+            yp = (pr >= amb).astype(int)
+            tp = int(((yp == 1) & (yt == 1)).sum()); fn = int(((yp == 0) & (yt == 1)).sum())
+            fp = int(((yp == 1) & (yt == 0)).sum()); tn = int(((yp == 0) & (yt == 0)).sum())
+            rec = tp / (tp + fn) if tp + fn else 0.0
+            prec = tp / (tp + fp) if tp + fp else 0.0
+            acc = (tp + tn) / len(yt)
+            ca, cb = st.columns([1, 1.1], gap="large")
+            with ca:
+                fig = go.Figure(go.Heatmap(z=[[tn, fp], [fn, tp]], x=["Diprediksi rendah", "Diprediksi tinggi"],
+                                           y=["Aktual rendah", "Aktual tinggi"], text=[[tn, fp], [fn, tp]], texttemplate="%{text}",
+                                           textfont=dict(size=22, family="Geist Mono", color="#F4F4F5"), showscale=False,
+                                           colorscale=[[0, "#16161A"], [1, PINK]], xgap=4, ygap=4,
+                                           hovertemplate="%{y}, %{x}: %{z} pasien<extra></extra>"))
+                fig.update_yaxes(autorange="reversed")
+                st.plotly_chart(gaya(fig, 320, f"Confusion matrix pada ambang {amb:.0%}"), width="stretch")
+            with cb:
+                html(f'''<div class="mtiles" style="margin-top:46px">
+<div class="mtile"><div class="k">Recall</div><div class="v">{rec:.3f}</div><div class="n">pasien beresiko yang tertangkap</div></div>
+<div class="mtile"><div class="k">Precision</div><div class="v">{prec:.3f}</div><div class="n">alarm yang memang benar</div></div>
+<div class="mtile"><div class="k">Accuracy</div><div class="v">{acc:.3f}</div><div class="n">semua prediksi yang benar</div></div>
+<div class="mtile"><div class="k">Pasien beresiko terlewat</div><div class="v" style="color:{PINK}">{fn}</div><div class="n">dari {tp + fn} pasien beresiko tinggi</div></div>
+</div>''')
+            st.caption(f"Dihitung pada seluruh {len(yt)} pasien yang juga dipakai untuk melatih model akhir, jadi angkanya lebih optimistis dibanding hasil data uji. "
+                       "Bagian ini dipakai untuk memahami trade-off ambang, bukan untuk mengukur performa model.")
 
 # --------------------------------------------------------------- Simulasi Live
 with tab4:
@@ -672,8 +737,8 @@ with tab4:
                 persen.append(f"<div>{NAMA[f]} <b>{masukan[f]:g}</b> berada di atas <b>{q:.0%}</b> pasien di data</div>")
         pesan = ("Pola klinis pasien ini mirip dengan pasien beresiko tinggi di dataset. Sebaiknya segera dikonsultasikan ke tenaga medis."
                  if tinggi else "Pola klinis pasien ini lebih mirip dengan pasien beresiko rendah di dataset. Meski begitu, tetap jaga pola hidup sehat, ya.")
-        tint = "rgba(244,63,94,.14)" if tinggi else "rgba(45,212,191,.12)"
-        tone = "#FB7185" if tinggi else "#5EEAD4"
+        tint = "rgba(244,63,94,.14)" if tinggi else "rgba(96,165,250,.12)"
+        tone = "#FB7185" if tinggi else "#93C5FD"
         html(f"""
 <div class="card verdict rise">
 <div class="head"><span class="lab">Hasil prediksi {info['nama_model']}</span><span class="status" style="background:{tint};color:{tone}">{"Resiko tinggi" if tinggi else "Resiko rendah"}</span></div>
@@ -698,7 +763,7 @@ with tab4:
                 fig = go.Figure()
                 fig.add_hrect(y0=.5, y1=1, fillcolor=PINK, opacity=.07, line_width=0)
                 fig.add_trace(go.Scatter(x=grid, y=kurva, mode="lines", line=dict(color=CYAN, width=4, shape="spline"),
-                                         fill="tozeroy", fillcolor="rgba(45,212,191,.12)", name="Probabilitas",
+                                         fill="tozeroy", fillcolor="rgba(96,165,250,.12)", name="Probabilitas",
                                          hovertemplate=f"{NAMA[pilih]} %{{x:.1f}}<br>Resiko %{{y:.0%}}<extra></extra>"))
                 fig.add_trace(go.Scatter(x=[masukan[pilih]], y=[peluang], mode="markers", name="Pasien ini",
                                          marker=dict(size=18, color=warna, line=dict(color=BG, width=3))))
@@ -707,6 +772,34 @@ with tab4:
                 fig.update_layout(showlegend=False)
                 st.plotly_chart(gaya(fig, 320), width="stretch")
                 st.caption("Nilai lainnya dibuat tetap, hanya variabel yang dipilih yang digeser. Area berwarna merah muda menandakan zona resiko tinggi.")
+    with st.container(key="kartu_simpan"):
+        html('<div class="why-h">Bandingkan beberapa pasien</div>'
+             '<div class="why-s">Simpan pasien yang sedang kamu atur, ubah nilainya, lalu simpan lagi. Semua pasien yang tersimpan langsung dibandingkan di grafik ini.</div>')
+        st.session_state.setdefault("tersimpan", [])
+        bs, bh, _ = st.columns([1.2, 1, 3])
+        if bs.button("Simpan pasien ini", key="btn_simpan", width="stretch"):
+            if len(st.session_state["tersimpan"]) < 8:
+                st.session_state["tersimpan"].append({"Pasien": f"Pasien {len(st.session_state['tersimpan']) + 1}", **masukan,
+                                                      "Probabilitas": peluang})
+            else:
+                st.warning("Maksimal 8 pasien. Hapus dulu untuk menyimpan yang baru.")
+        if bh.button("Hapus semua", key="btn_hapus", width="stretch"):
+            st.session_state["tersimpan"] = []
+        data_simpan = st.session_state["tersimpan"]
+        if data_simpan:
+            tb = pd.DataFrame(data_simpan)
+            fig = go.Figure(go.Bar(x=tb["Probabilitas"], y=tb["Pasien"], orientation="h",
+                                   marker=dict(color=[PINK if v >= .5 else CYAN for v in tb["Probabilitas"]], cornerradius=6),
+                                   text=[f"{v:.0%}" for v in tb["Probabilitas"]], textposition="outside", cliponaxis=False,
+                                   hovertemplate="%{y}: %{x:.0%}<extra></extra>"))
+            fig.add_vline(x=.5, line_dash="dash", line_color="#52525B")
+            fig.update_xaxes(range=[0, 1.1], tickformat=".0%", title="Probabilitas resiko tinggi")
+            fig.update_yaxes(autorange="reversed")
+            st.plotly_chart(gaya(fig, 110 + 46 * len(tb)), width="stretch")
+            st.dataframe(tb.style.format({"Probabilitas": "{:.0%}", "oldpeak": "{:.1f}"}), hide_index=True, width="stretch")
+        else:
+            st.caption("Belum ada pasien yang disimpan. Atur nilainya di atas, lalu klik Simpan pasien ini.")
+
     st.caption("Hasil ini merupakan simulasi berbasis model statistik dan bukan diagnosis medis.")
 
 # ---------------------------------------------------------------------- Kenapa?
