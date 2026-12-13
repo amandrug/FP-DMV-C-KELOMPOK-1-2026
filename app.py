@@ -284,9 +284,9 @@ html(f"""
 <div class="card hero rise d1">
 <div>
 <div class="badges"><span class="chip rose"><span class="dot"></span>Random Forest · ROC-AUC 0,918 (nested CV)</span><span class="chip blue"><span class="dot"></span>{n_pasien} pasien · {len(fitur)} fitur klinis</span></div>
-<div class="t">Baca <span class="b">resiko jantung</span><br><span>sebelum terlambat.</span></div>
+<div class="t">Baca <span class="b">Resiko Jantung</span><br><span>Sebelum Terlambat.</span></div>
 <div class="s">Seberapa banyak sih yang bisa dibaca dari hasil pemeriksaan kesehatan rutin? CardioScope mencoba menjawabnya dengan Random Forest, model terbaik setelah kami bandingkan dengan Decision Tree dan KNN. Cukup isi tujuh data klinis, dan perkiraan resikonya langsung muncul.</div>
-<div class="team"><span class="chip">{ikon("users", 13)} Nur Habibah Putri Nastiti · 5003241158</span><span class="chip">Amanda Salsabiila Supriyatmo · 5003241174</span><span class="chip">Nanda Wardhana · 5003241205</span></div>
+<div class="team"><span class="chip">{ikon("users", 13)} Nur Habibah Putri Nastiti · 5003241158</span><span class="chip">{ikon("users", 13)} Amanda Salsabiila Supriyatmo · 5003241174</span><span class="chip"> {ikon("users", 13)} Nanda Wardhana · 5003241205</span></div>
 </div>
 <div class="card panel">
 <div class="panel-h"><div><div class="lb">Model terpilih</div><div class="nm">Random Forest</div></div><span class="chip">200 pohon · 7 fitur</span></div>
@@ -307,27 +307,27 @@ html(f"""
 
 
 
-tab1, tab_story, tab2, tab3, tab4, tab_why = st.tabs(["Ringkasan", "Cerita Data", "Eksplorasi", "Model", "Simulasi", "Kenapa?"])
+tab1, tab_story, tab2, tab3, tab4, tab_why = st.tabs(["Summary", "Behind The Data", "Exploration", "Model", "Simulation", "Why?"])
 
 # --------------------------------------------------------------------- Ringkasan
 with tab1:
-    html('<div class="sec">Dari data mentah ke prediksi</div>'
-         '<div class="sub">Gimana sih caranya data mentah bisa berubah jadi prediksi? Berikut enam tahap yang kami lalui. Data uji sengaja kami sisihkan sejak awal supaya hasil evaluasinya tetap jujur.</div>')
+    html('<div class="sec">Dari raw data ke prediksi</div>'
+         '<div class="sub">Gimana sih caranya raw data bisa berubah jadi prediksi? Berikut enam tahap yang kami lalui. Data uji sengaja kami sisihkan sejak awal supaya hasil evaluasinya tetap jujur.</div>')
     html("""
 <div class="road rise">
 <div class="node"><div class="o">01</div><div class="n">Preprocessing</div><div class="x">303 → 296 pasien</div></div>
 <div class="node"><div class="o">02</div><div class="n">Eksplorasi</div><div class="x">Grafik dan uji statistik</div></div>
-<div class="node"><div class="o">03</div><div class="n">Seleksi fitur</div><div class="x">13 → 7 fitur</div></div>
+<div class="node"><div class="o">03</div><div class="n">Feature Selection</div><div class="x">13 → 7 fitur</div></div>
 <div class="node"><div class="o">04</div><div class="n">Pemodelan</div><div class="x">3 model, nested CV</div></div>
 <div class="node"><div class="o">05</div><div class="n">Evaluasi</div><div class="x">60 pasien data uji</div></div>
 <div class="node"><div class="o">06</div><div class="n">Deployment</div><div class="x">Aplikasi ini</div></div>
 </div>
 """)
-    html('<div class="sec">Empat temuan yang paling menarik</div>')
+    html('<div class="sec">Empat insights yang paling menarik</div>')
     html(f"""
 <div class="cards c4">
 <div class="card find lift rise d1"><div class="ic">{ikon("scale")}</div><div class="h">Kelas seimbang</div><div class="d"><span class="big">54 : 46</span><br>perbandingan pasien resiko tinggi dan rendah, jadi tidak perlu oversampling.</div></div>
-<div class="card find lift rise d2"><div class="ic">{ikon("key")}</div><div class="h">Tiga variabel kunci</div><div class="d"><span class="big">caa · thall · cp</span><br>selalu muncul paling atas, baik di uji statistik, seleksi fitur, maupun pohon keputusan.</div></div>
+<div class="card find lift rise d2"><div class="ic">{ikon("key")}</div><div class="h">Tiga variabel kunci</div><div class="d"><span class="big">caa · thall · cp</span><br>selalu muncul paling atas, baik di uji statistik, feature selection, maupun pohon keputusan.</div></div>
 <div class="card find lift rise d3"><div class="ic">{ikon("trophy")}</div><div class="h">Juara tipis</div><div class="d"><span class="big">0,001</span><br>selisih F1 antara Random Forest dan KNN. Akhirnya ROC-AUC yang jadi penentu.</div></div>
 <div class="card find lift rise d4"><div class="ic">{ikon("pulse")}</div><div class="h">Plot twist</div><div class="d"><span class="big">158 bpm</span><br>rata-rata detak jantung maksimum pasien resiko tinggi. Justru lebih tinggi daripada pasien resiko rendah.</div></div>
 </div>
@@ -659,7 +659,7 @@ with tab3:
                                    text=["dipakai" if f in fitur else "" for f in r["fitur"]], textposition="inside",
                                    insidetextfont=dict(color="#FFFFFF", family="Geist")))
             fig.update_xaxes(title="Rata-rata ranking: semakin pendek semakin penting")
-            st.plotly_chart(gaya(fig, 470, "Hasil seleksi fitur: 7 fitur terpilih"), width="stretch")
+            st.plotly_chart(gaya(fig, 470, "Hasil feature selection: 7 fitur terpilih"), width="stretch")
 
     if df is not None:
         with st.container(key="kartu_ambang"):
@@ -840,7 +840,7 @@ with tab4:
 with tab_why:
     html(STORY_CSS)
     html('<div class="sec">Kenapa model memutuskan begitu?</div>'
-         '<div class="sub">Bagian ini membedah data pasien yang sedang kamu atur di tab Simulasi. Kalau ingin mencoba pasien lain, ubah nilainya di sana lalu kembali ke sini.</div>')
+         '<div class="sub">Bagian ini membedah data pasien yang sedang kamu atur di tab Simulation. Kalau ingin mencoba pasien lain, ubah nilainya di sana lalu kembali ke sini.</div>')
 
     ringkas = " · ".join(f"{k} = {v:g}" for k, v in masukan.items())
     html(f'<div class="card" style="padding:14px 18px;margin-bottom:20px;font-size:.92rem;color:#A1A1AA">'
