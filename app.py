@@ -264,7 +264,7 @@ with tab1:
 <div class="glass find"><div class="e">🌀</div><div class="h">Plot twist</div><div class="d"><span class="big grad">158 bpm</span><br>rata-rata detak jantung maksimum pasien resiko tinggi. Justru lebih tinggi daripada pasien resiko rendah.</div></div>
 </div>
 """)
-    html('<div class="warn">🩺 <div><b>Perlu diingat:</b> CardioScope hanyalah alat bantu skrining berbasis pola statistik, bukan pengganti diagnosis dari tenaga medis.</div></div>')
+    html('<div class="warn">🩺 <div><b>Perlu diingat:</b> CardioScope hanyalah alat bantu screening berbasis pola statistik, bukan pengganti diagnosis dari tenaga medis.</div></div>')
 
 # ------------------------------------------------------------------ Cerita Data
 from scipy.stats import chi2_contingency  # noqa: E402
