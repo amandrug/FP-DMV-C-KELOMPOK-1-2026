@@ -6,12 +6,11 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-st.set_page_config(page_title="CardioScope · Prediksi Resiko Serangan Jantung",
-                   page_icon="🫀", layout="wide")
+st.set_page_config(page_title="CardioScope · Prediksi Resiko Serangan Jantung", layout="wide")
 
 # ------------------------------------------------------------------ palet neon
-BG, PANEL, TXT, DIM = "#070B1A", "#111833", "#E8EBF7", "#9AA3C7"
-CYAN, VIOLET, PINK, AMBER, LIME = "#22D3EE", "#A78BFA", "#F472B6", "#FBBF24", "#A3E635"
+BG, PANEL, TXT, DIM = "#FAFAF7", "#FFFFFF", "#1F2430", "#5B6070"
+CYAN, VIOLET, PINK, AMBER, LIME = "#2E6F95", "#7A6A9A", "#B42318", "#B7862C", "#3B7D4F"
 WARNA_KELAS = {"Resiko tinggi": PINK, "Resiko rendah": CYAN}
 WARNA_MODEL = {"Decision Tree": AMBER, "Random Forest": CYAN, "KNN": VIOLET}
 
@@ -36,130 +35,84 @@ BANTUAN = {
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400..800&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500;700&display=swap');
-@property --n { syntax: '<integer>'; initial-value: 0; inherits: false; }
-html, body, .stApp, p, label, li, input, button, textarea { font-family: 'Manrope', sans-serif !important; }
-.stApp { background: #070B1A; }
-.block-container { max-width: 1300px; padding-top: 2rem; padding-bottom: 5rem; position: relative; z-index: 1; }
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500..700&family=Inter:wght@400;500;600;700&display=swap');
+html, body, .stApp, p, label, li, input, button, textarea { font-family: 'Inter', sans-serif !important; }
+.stApp { background: #FAFAF7; }
+.block-container { max-width: 1180px; padding-top: 2.4rem; padding-bottom: 4rem; }
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stDecoration"] { display: none; }
 #MainMenu, footer { visibility: hidden; }
-h1, h2, h3 { font-family: 'Sora', sans-serif !important; }
+h1, h2, h3 { font-family: 'Source Serif 4', Georgia, serif !important; }
 
-/* aurora bergerak di latar */
-.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.aurora span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .45; }
-.aurora .a1 { width: 620px; height: 620px; background: #22D3EE; left: -160px; top: -180px; animation: drift1 18s ease-in-out infinite alternate; }
-.aurora .a2 { width: 560px; height: 560px; background: #A78BFA; right: -140px; top: 120px; animation: drift2 22s ease-in-out infinite alternate; }
-.aurora .a3 { width: 520px; height: 520px; background: #F472B6; left: 35%; bottom: -260px; opacity: .3; animation: drift3 26s ease-in-out infinite alternate; }
-.aurora .grid { position: absolute; inset: 0; opacity: .5;
-  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-  background-size: 56px 56px; }
-@keyframes drift1 { to { transform: translate(180px, 140px) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-200px, 160px) scale(.9); } }
-@keyframes drift3 { to { transform: translate(-160px, -120px) scale(1.2); } }
+.card, [class*="st-key-kartu"] { background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 10px; }
+[class*="st-key-kartu"] { padding: 18px 18px !important; }
 
-/* kaca */
-.glass, [class*="st-key-kartu"] { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.11);
-  border-radius: 26px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
-[class*="st-key-kartu"] { padding: 20px 18px !important; }
-.grad { background: linear-gradient(90deg, #22D3EE, #A78BFA 50%, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* bagian pembuka */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 4px 0 30px; border-bottom: 1px solid #E3E1DA; margin-bottom: 22px; }
+.kicker { font-size: .86rem; color: #5B6070; font-weight: 500; }
+.hero .t { font-family: 'Source Serif 4', Georgia, serif; font-size: 3rem; font-weight: 700; line-height: 1.1; color: #1F2430; margin: 12px 0 14px; letter-spacing: -.5px; }
+.hero .t span { color: #B42318; }
+.hero .s { color: #4A4F5C; font-size: 1.04rem; line-height: 1.7; max-width: 560px; }
+.team { margin-top: 18px; font-size: .9rem; color: #5B6070; line-height: 1.75; }
+.team b { color: #1F2430; font-weight: 600; }
+.panel { padding: 20px 22px; }
+.panel-h { display: flex; justify-content: space-between; font-size: .86rem; color: #5B6070; font-weight: 500; }
+.panel-h b { color: #1F2430; font-weight: 600; }
+.ecgbox { margin: 12px 0 16px; border: 1px solid #E3E1DA; border-radius: 8px; background: #FCFCFA; height: 120px; overflow: hidden; }
+.ecgbox svg { width: 100%; height: 100%; display: block; }
+.vitals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.vital { border: 1px solid #E3E1DA; border-radius: 8px; padding: 10px 14px; }
+.vital .k { font-size: .8rem; color: #5B6070; }
+.vital .v { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.8rem; font-weight: 700; color: #1F2430; line-height: 1.2; }
 
-/* hero */
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px; align-items: center; margin: 6px 0 26px; }
-.badge { display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: .8rem; letter-spacing: 2px;
-  color: #22D3EE; border: 1px solid rgba(34,211,238,.4); background: rgba(34,211,238,.08); border-radius: 999px; padding: 6px 14px; }
-.badge i { width: 8px; height: 8px; border-radius: 50%; background: #A3E635; box-shadow: 0 0 12px #A3E635; animation: blink 1.4s infinite; }
-@keyframes blink { 50% { opacity: .25; } }
-.hero .t { font-family: 'Sora', sans-serif; font-size: 3.7rem; font-weight: 800; line-height: 1.02; color: #E8EBF7; letter-spacing: -2px; margin: 18px 0 16px; }
-.hero .s { color: #9AA3C7; font-size: 1.12rem; line-height: 1.7; max-width: 560px; }
-.team { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-.team span { font-size: .85rem; color: #C9CFE6; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 5px 13px; background: rgba(255,255,255,.04); }
-.monitor { padding: 22px 24px 18px; position: relative; overflow: hidden; }
-.mon-top { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: #9AA3C7; letter-spacing: 1.5px; }
-.mon-top b { color: #A3E635; font-weight: 700; }
-.screen { position: relative; height: 170px; margin: 14px 0 16px; border-radius: 16px; overflow: hidden;
-  background: rgba(3,6,18,.75); border: 1px solid rgba(34,211,238,.18);
-  background-image: linear-gradient(rgba(34,211,238,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.07) 1px, transparent 1px);
-  background-size: 22px 22px; }
-.ecg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: scroll var(--spd, 3s) linear infinite; }
-.ecg path { fill: none; stroke: var(--clr, #22D3EE); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--clr, #22D3EE)); }
-@keyframes scroll { to { transform: translateX(-50%); } }
-.heart { position: absolute; right: 18px; top: 14px; width: 54px; animation: beat var(--spd, 1s) ease-in-out infinite; filter: drop-shadow(0 0 14px var(--clr, #F472B6)); }
-@keyframes beat { 0%,100% { transform: scale(1); } 12% { transform: scale(1.18); } 24% { transform: scale(1); } 36% { transform: scale(1.1); } }
-.vitals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.vital { border-radius: 16px; padding: 12px 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
-.vital .k { font-family: 'JetBrains Mono', monospace; font-size: .7rem; letter-spacing: 1.5px; color: #9AA3C7; }
-.vital .v { font-family: 'Sora', sans-serif; font-size: 1.9rem; font-weight: 800; color: #E8EBF7; line-height: 1.1; margin-top: 4px; }
-.count { animation: count 1.6s cubic-bezier(.2,.8,.2,1) forwards; counter-reset: n var(--n); }
-.count::after { content: counter(n); }
-@keyframes count { from { --n: 0; } to { --n: var(--to); } }
+/* tab */
+button[data-baseweb="tab"] p, [role="tab"] p { font-weight: 600; font-size: .98rem; }
 
-/* tabs: kontrol segmen kaca */
-[data-baseweb="tab-list"], [role="tablist"] { gap: 6px; padding: 6px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-  border-radius: 999px; width: fit-content; border-bottom: 1px solid rgba(255,255,255,.1) !important; box-shadow: none !important; flex-wrap: wrap; }
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"], .react-aria-SelectionIndicator { display: none !important; }
-button[data-baseweb="tab"], [role="tab"] { border-radius: 999px !important; padding: 10px 22px !important; background: transparent; border: none !important; transition: all .25s ease; cursor: pointer; }
-button[data-baseweb="tab"] p, [role="tab"] p { font-family: 'Sora', sans-serif !important; font-weight: 600; font-size: .98rem; color: #9AA3C7 !important; }
-button[data-baseweb="tab"]:hover p, [role="tab"]:hover p { color: #E8EBF7 !important; }
-button[data-baseweb="tab"][aria-selected="true"], [role="tab"][aria-selected="true"] { background: linear-gradient(90deg, #22D3EE, #A78BFA); box-shadow: 0 6px 24px rgba(34,211,238,.35); }
-button[data-baseweb="tab"][aria-selected="true"] p, [role="tab"][aria-selected="true"] p { color: #070B1A !important; font-weight: 800; }
-
-/* tombol */
-.stButton button { background: rgba(255,255,255,.05) !important; color: #E8EBF7 !important; border: 1px solid rgba(255,255,255,.18) !important;
-  border-radius: 999px !important; font-weight: 700 !important; transition: all .2s ease; }
-.stButton button:hover { border-color: #22D3EE !important; box-shadow: 0 0 22px rgba(34,211,238,.35); transform: translateY(-2px); }
-
-/* teks bagian */
-.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .78rem; letter-spacing: 2.5px; color: #22D3EE; margin: 18px 0 6px; }
-.sec { font-family: 'Sora', sans-serif; font-size: 2.1rem; font-weight: 800; color: #E8EBF7; letter-spacing: -1px; margin-bottom: 6px; }
-.sub { color: #9AA3C7; font-size: 1.02rem; margin-bottom: 20px; }
-.cards { display: grid; gap: 18px; }
+/* judul bagian */
+.sec { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.75rem; font-weight: 700; color: #1F2430; margin: 14px 0 4px; }
+.sub { color: #5B6070; font-size: 1rem; line-height: 1.65; margin-bottom: 18px; max-width: 820px; }
+.cards { display: grid; gap: 14px; }
 .c4 { grid-template-columns: repeat(4, 1fr); }
 .c3 { grid-template-columns: repeat(3, 1fr); }
-.find { padding: 22px; transition: transform .25s ease, border-color .25s ease; }
-.find:hover { transform: translateY(-6px); border-color: rgba(34,211,238,.5); }
-.find .e { font-size: 1.9rem; }
-.find .h { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.12rem; color: #E8EBF7; margin: 10px 0 6px; }
-.find .d { color: #9AA3C7; font-size: .95rem; line-height: 1.55; }
-.find .big { font-family: 'Sora', sans-serif; font-size: 2.2rem; font-weight: 800; }
-.road { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; position: relative; margin: 8px 0 6px; }
-.road::before { content: ""; position: absolute; left: 6%; right: 6%; top: 26px; height: 2px; background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); opacity: .6; }
-.node { text-align: center; position: relative; }
-.node .o { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #070B1A; background: linear-gradient(135deg, #22D3EE, #A78BFA); box-shadow: 0 0 24px rgba(167,139,250,.45); }
-.node .n { font-family: 'Sora', sans-serif; font-weight: 700; color: #E8EBF7; font-size: 1rem; }
-.node .x { color: #9AA3C7; font-size: .85rem; line-height: 1.45; margin-top: 4px; }
-.warn { display: flex; gap: 14px; align-items: center; padding: 16px 20px; margin-top: 22px; border-radius: 18px;
-  background: linear-gradient(90deg, rgba(244,114,182,.12), rgba(167,139,250,.08)); border: 1px solid rgba(244,114,182,.3); color: #E8EBF7; font-size: .97rem; }
+.find { padding: 18px 20px; }
+.find .h { font-weight: 600; color: #1F2430; font-size: 1rem; margin-bottom: 6px; }
+.find .big { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.9rem; font-weight: 700; color: #B42318; display: block; margin-bottom: 4px; }
+.find .d { color: #4A4F5C; font-size: .93rem; line-height: 1.55; }
+.road { display: grid; grid-template-columns: repeat(6, 1fr); }
+.node { padding: 16px 16px; border-right: 1px solid #E3E1DA; }
+.node:last-child { border-right: none; }
+.node .o { font-size: .8rem; font-weight: 600; color: #B42318; margin-bottom: 6px; }
+.node .n { font-weight: 600; color: #1F2430; font-size: .98rem; }
+.node .x { color: #5B6070; font-size: .86rem; margin-top: 2px; }
+.warn { margin-top: 20px; padding: 14px 18px; background: #FFFFFF; border: 1px solid #E3E1DA; border-left: 3px solid #B42318; color: #1F2430; font-size: .95rem; line-height: 1.6; }
 
 /* papan skor */
-.score { padding: 22px; position: relative; overflow: hidden; }
-.score.win { border-color: rgba(34,211,238,.6); box-shadow: 0 0 40px rgba(34,211,238,.18), 0 20px 60px rgba(0,0,0,.35); }
-.score .nm { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.35rem; color: #E8EBF7; }
-.crown { position: absolute; right: 18px; top: 18px; font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: 1.5px; color: #070B1A;
-  background: linear-gradient(90deg, #22D3EE, #A3E635); border-radius: 999px; padding: 4px 12px; font-weight: 700; }
-.bar { margin-top: 14px; }
-.bar .lb { display: flex; justify-content: space-between; font-size: .88rem; color: #9AA3C7; margin-bottom: 6px; }
-.bar .lb b { font-family: 'JetBrains Mono', monospace; color: #E8EBF7; }
-.track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
-.fill { height: 100%; border-radius: 999px; animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
-@keyframes grow { from { transform: scaleX(0); } }
+.score { padding: 18px 20px; }
+.score.win { border: 1.5px solid #1F2430; }
+.score .top { display: flex; justify-content: space-between; align-items: center; }
+.score .nm { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 1.25rem; }
+.best { font-size: .78rem; font-weight: 600; color: #FFFFFF; background: #1F2430; border-radius: 4px; padding: 2px 8px; }
+.bar { margin-top: 12px; }
+.bar .lb { display: flex; justify-content: space-between; font-size: .88rem; color: #5B6070; margin-bottom: 4px; }
+.bar .lb b { color: #1F2430; font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: #EEECE6; overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; }
 
 /* hasil prediksi */
-.verdict { padding: 26px 28px; position: relative; overflow: hidden; }
-.verdict .lab { font-family: 'JetBrains Mono', monospace; font-size: .78rem; letter-spacing: 2px; color: #9AA3C7; }
-.verdict .res { font-family: 'Sora', sans-serif; font-size: 3rem; font-weight: 800; line-height: 1.05; margin: 8px 0 10px; }
-.verdict .d { color: #C9CFE6; line-height: 1.6; font-size: 1rem; }
-.pct { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.pct div { border-radius: 14px; padding: 10px 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: .88rem; color: #C9CFE6; line-height: 1.45; }
-.pct b { color: #E8EBF7; font-family: 'JetBrains Mono', monospace; }
-.foot { text-align: center; color: #6F78A0; font-size: .88rem; margin-top: 46px; }
-label, [data-testid="stWidgetLabel"] p { color: #C9CFE6 !important; font-weight: 600 !important; }
-@media (max-width: 960px) { .hero, .c4, .c3, .road { grid-template-columns: 1fr; } .hero .t { font-size: 2.6rem; } .road::before { display: none; } }
+.verdict { padding: 22px 24px; }
+.verdict .lab { font-size: .88rem; color: #5B6070; }
+.verdict .lab b { color: #1F2430; }
+.verdict .res { font-family: 'Source Serif 4', Georgia, serif; font-size: 2.4rem; font-weight: 700; line-height: 1.1; margin: 4px 0 12px; }
+.verdict .d { color: #4A4F5C; line-height: 1.6; font-size: .98rem; }
+.pbar { height: 10px; border-radius: 5px; background: #EEECE6; overflow: hidden; margin: 6px 0 14px; }
+.pbar i { display: block; height: 100%; }
+.pct { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pct div { border: 1px solid #E3E1DA; border-radius: 6px; padding: 8px 10px; font-size: .86rem; color: #4A4F5C; line-height: 1.45; }
+.pct b { color: #1F2430; }
+.foot { text-align: center; color: #8A8E99; font-size: .85rem; margin-top: 40px; padding-top: 18px; border-top: 1px solid #E3E1DA; }
+label, [data-testid="stWidgetLabel"] p { color: #1F2430 !important; font-weight: 600 !important; }
+@media (max-width: 960px) { .hero, .c4, .c3, .road { grid-template-columns: 1fr; } .hero .t { font-size: 2.3rem; } .node { border-right: none; border-bottom: 1px solid #E3E1DA; } }
 </style>
-<div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span><div class="grid"></div></div>
 """
 
 ECG_PATH = ("M0 95 H70 L82 95 L92 75 L104 95 L120 95 L134 20 L150 160 L164 95 L190 95 L206 70 L226 95 H300 "
@@ -167,33 +120,22 @@ ECG_PATH = ("M0 95 H70 L82 95 L92 75 L104 95 L120 95 L134 20 L150 160 L164 95 L1
             "L542 95 L552 75 L564 95 L580 95 L594 20 L610 160 L624 95 L650 95 L666 70 L686 95 H760 "
             "L772 95 L782 75 L794 95 L810 95 L824 20 L840 160 L854 95 L880 95 L896 70 L916 95 H990 "
             "L1002 95 L1012 75 L1024 95 L1040 95 L1054 20 L1070 160 L1084 95 L1110 95 L1126 70 L1146 95 H1220")
-HEART = ('<svg class="heart" viewBox="0 0 100 90"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">'
-         '<stop offset="0" stop-color="#F472B6"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>'
-         '<path d="M50 87 C20 65 2 48 2 27 C2 12 13 2 27 2 C37 2 45 8 50 15 C55 8 63 2 73 2 C87 2 98 12 98 27 '
-         'C98 48 80 65 50 87 Z" fill="url(#hg)"/></svg>')
-
-
 def html(s):
     """Tulis HTML tanpa indentasi supaya tidak dibaca sebagai blok kode markdown."""
     st.markdown("".join(line.strip() for line in s.splitlines()), unsafe_allow_html=True)
 
 
-def layar_ekg(warna, kecepatan):
-    return (f'<div class="screen" style="--clr:{warna};--spd:{kecepatan}s">'
-            f'<svg class="ecg" viewBox="0 0 1220 180" preserveAspectRatio="none"><path d="{ECG_PATH}"/></svg>{HEART}</div>')
-
-
 def gaya(fig, tinggi=380, judul=None):
     fig.update_layout(
-        title=dict(text=judul, font=dict(family="Sora, sans-serif", size=19, color=TXT), x=0.01) if judul else None,
-        font=dict(family="Manrope, sans-serif", color="#C9CFE6", size=13),
+        title=dict(text=judul, font=dict(family="Source Serif 4, Georgia, serif", size=19, color=TXT), x=0.01) if judul else None,
+        font=dict(family="Inter, sans-serif", color="#3A3F4B", size=13),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         height=tinggi, margin=dict(l=10, r=10, t=56 if judul else 16, b=10),
         legend=dict(orientation="h", yanchor="bottom", y=-0.28, xanchor="center", x=0.5, title=None),
-        hoverlabel=dict(bgcolor=PANEL, bordercolor=CYAN, font=dict(color=TXT, family="Manrope")),
+        hoverlabel=dict(bgcolor=PANEL, bordercolor="#C9C6BD", font=dict(color=TXT, family="Inter")),
     )
-    fig.update_xaxes(gridcolor="rgba(255,255,255,.06)", zeroline=False, linecolor="rgba(255,255,255,.15)")
-    fig.update_yaxes(gridcolor="rgba(255,255,255,.06)", zeroline=False, linecolor="rgba(255,255,255,.15)")
+    fig.update_xaxes(gridcolor="#ECEAE4", zeroline=False, linecolor="#C9C6BD")
+    fig.update_yaxes(gridcolor="#ECEAE4", zeroline=False, linecolor="#C9C6BD")
     return fig
 
 
@@ -222,31 +164,32 @@ auc_uji = info["metrik_uji"].get("ROC-AUC", 0)
 html(f"""
 <div class="hero">
 <div>
-<span class="badge"><i></i>FINAL PROJECT · DATA MINING &amp; VISUALISASI KELAS C</span>
-<div class="t">Baca resiko jantung <span class="grad">sebelum terlambat.</span></div>
+<div class="kicker">Final Project Data Mining dan Visualisasi · Kelas C · Kelompok 1</div>
+<div class="t">Baca resiko jantung <span>sebelum terlambat.</span></div>
 <div class="s">Seberapa banyak sih yang bisa dibaca dari hasil pemeriksaan kesehatan rutin? CardioScope mencoba menjawabnya dengan Random Forest, model terbaik setelah kami bandingkan dengan Decision Tree dan KNN. Cukup isi tujuh data klinis, dan perkiraan resikonya langsung muncul.</div>
-<div class="team"><span>Kelompok 1</span><span>Nur Habibah Putri Nastiti (5003241158)</span><span>Amanda Salsabiila Supriyatmo (5003241174)</span><span>Nanda Wardhana (5003241205)</span></div>
+<div class="team"><b>Disusun oleh</b><br>Nur Habibah Putri Nastiti (5003241158)<br>Amanda Salsabiila Supriyatmo (5003241174)<br>Nanda Wardhana (5003241205)</div>
 </div>
-<div class="glass monitor">
-<div class="mon-top"><span>CARDIOSCOPE · MONITOR</span><span><b>●</b> ONLINE</span></div>
-{layar_ekg(CYAN, 3.2)}
+<div class="card panel">
+<div class="panel-h"><b>CardioScope</b><span>Ringkasan analisis</span></div>
+<div class="ecgbox"><svg viewBox="0 0 1220 180" preserveAspectRatio="none" aria-label="Ilustrasi garis rekam jantung"><path d="{ECG_PATH}" fill="none" stroke="#B42318" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
 <div class="vitals">
-<div class="vital"><div class="k">PASIEN</div><div class="v"><span class="count" style="--to:{n_pasien}"></span></div></div>
-<div class="vital"><div class="k">FITUR</div><div class="v"><span class="count" style="--to:{len(fitur)}"></span></div></div>
-<div class="vital"><div class="k">ROC-AUC UJI</div><div class="v">{auc_uji:.3f}</div></div>
+<div class="vital"><div class="k">Pasien</div><div class="v">{n_pasien}</div></div>
+<div class="vital"><div class="k">Fitur dipakai</div><div class="v">{len(fitur)}</div></div>
+<div class="vital"><div class="k">ROC-AUC data uji</div><div class="v">{auc_uji:.3f}</div></div>
 </div>
 </div>
 </div>
 """)
 
-tab1, tab_story, tab2, tab3, tab4, tab_why = st.tabs(["✦ Ringkasan", "📖 Cerita Data", "◎ Eksplorasi", "◆ Model", "♥ Simulasi Live", "🧠 Kenapa?"])
+
+tab1, tab_story, tab2, tab3, tab4, tab_why = st.tabs(["Ringkasan", "Cerita Data", "Eksplorasi", "Model", "Simulasi", "Kenapa?"])
 
 # --------------------------------------------------------------------- Ringkasan
 with tab1:
-    html('<div class="eyebrow">// MILESTONE DATA</div><div class="sec">Dari data mentah ke prediksi</div>'
+    html('<div class="sec">Dari data mentah ke prediksi</div>'
          '<div class="sub">Gimana sih caranya data mentah bisa berubah jadi prediksi? Berikut enam tahap yang kami lalui. Data uji sengaja kami sisihkan sejak awal supaya hasil evaluasinya tetap jujur.</div>')
     html("""
-<div class="glass" style="padding:26px 18px 22px"><div class="road">
+<div class="card" style="padding:26px 18px 22px"><div class="road">
 <div class="node"><div class="o">01</div><div class="n">Preprocessing</div><div class="x">303 → 296 pasien</div></div>
 <div class="node"><div class="o">02</div><div class="n">Eksplorasi</div><div class="x">Grafik dan uji statistik</div></div>
 <div class="node"><div class="o">03</div><div class="n">Seleksi fitur</div><div class="x">13 → 7 fitur</div></div>
@@ -255,51 +198,48 @@ with tab1:
 <div class="node"><div class="o">06</div><div class="n">Deployment</div><div class="x">Aplikasi ini</div></div>
 </div></div>
 """)
-    html('<div class="eyebrow" style="margin-top:30px">// TEMUAN KUNCI</div><div class="sec">Empat temuan yang paling menarik</div>')
+    html('<div class="sec">Empat temuan yang paling menarik</div>')
     html("""
 <div class="cards c4">
-<div class="glass find"><div class="e">⚖️</div><div class="h">Kelas seimbang</div><div class="d"><span class="big grad">54 : 46</span><br>perbandingan pasien resiko tinggi dan rendah, jadi tidak perlu oversampling.</div></div>
-<div class="glass find"><div class="e">🔑</div><div class="h">Tiga variabel kunci</div><div class="d"><span class="big grad">caa · thall · cp</span><br>selalu muncul paling atas, baik di uji statistik, seleksi fitur, maupun pohon keputusan.</div></div>
-<div class="glass find"><div class="e">🏆</div><div class="h">Juara tipis</div><div class="d"><span class="big grad">0,001</span><br>selisih F1 antara Random Forest dan KNN. Akhirnya ROC-AUC yang jadi penentu.</div></div>
-<div class="glass find"><div class="e">🌀</div><div class="h">Plot twist</div><div class="d"><span class="big grad">158 bpm</span><br>rata-rata detak jantung maksimum pasien resiko tinggi. Justru lebih tinggi daripada pasien resiko rendah.</div></div>
+<div class="card find"><div class="h">Kelas seimbang</div><div class="d"><span class="big">54 : 46</span><br>perbandingan pasien resiko tinggi dan rendah, jadi tidak perlu oversampling.</div></div>
+<div class="card find"><div class="h">Tiga variabel kunci</div><div class="d"><span class="big">caa · thall · cp</span><br>selalu muncul paling atas, baik di uji statistik, seleksi fitur, maupun pohon keputusan.</div></div>
+<div class="card find"><div class="h">Juara tipis</div><div class="d"><span class="big">0,001</span><br>selisih F1 antara Random Forest dan KNN. Akhirnya ROC-AUC yang jadi penentu.</div></div>
+<div class="card find"><div class="h">Plot twist</div><div class="d"><span class="big">158 bpm</span><br>rata-rata detak jantung maksimum pasien resiko tinggi. Justru lebih tinggi daripada pasien resiko rendah.</div></div>
 </div>
 """)
-    html('<div class="warn">🩺 <div><b>Perlu diingat:</b> CardioScope hanyalah alat bantu screening berbasis pola statistik, bukan pengganti diagnosis dari tenaga medis.</div></div>')
+    html('<div class="warn"><div><b>Perlu diingat:</b> CardioScope hanyalah alat bantu screening berbasis pola statistik, bukan pengganti diagnosis dari tenaga medis.</div></div>')
 
 # ------------------------------------------------------------------ Cerita Data
 from scipy.stats import chi2_contingency  # noqa: E402
 
 STORY_CSS = """
 <style>
-.chap { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-.chap .no { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: .8rem; letter-spacing: 2px; color: #070B1A;
-  background: linear-gradient(90deg, #22D3EE, #A78BFA); border-radius: 999px; padding: 4px 12px; }
-.chap .q { font-family: 'Sora', sans-serif; font-size: 1.45rem; font-weight: 700; color: #E8EBF7; }
-.ans { display: flex; gap: 12px; align-items: flex-start; border-radius: 16px; padding: 14px 18px; margin: 10px 0 4px; font-size: 1rem; line-height: 1.55; color: #E8EBF7; animation: pop .45s cubic-bezier(.2,.8,.2,1) both; }
-.ans.ok { background: rgba(163,230,53,.12); border: 1px solid rgba(163,230,53,.45); }
-.ans.no { background: rgba(244,114,182,.12); border: 1px solid rgba(244,114,182,.45); }
-.ans .ic { font-size: 1.5rem; line-height: 1; }
-@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-.prog { display: flex; gap: 8px; margin: 4px 0 22px; }
-.prog span { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); }
-.prog span.on { background: linear-gradient(90deg, #22D3EE, #A78BFA); box-shadow: 0 0 14px rgba(34,211,238,.5); }
-.prog span.ok { background: linear-gradient(90deg, #A3E635, #22D3EE); box-shadow: 0 0 14px rgba(163,230,53,.5); }
-.final { text-align: center; padding: 34px 20px; }
-.final .big { font-family: 'Sora', sans-serif; font-size: 4rem; font-weight: 800; line-height: 1; }
-.final .d { color: #C9CFE6; margin-top: 10px; font-size: 1.05rem; }
-.why-h { font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 700; color: #E8EBF7; margin-bottom: 4px; }
-.why-s { color: #9AA3C7; font-size: .95rem; margin-bottom: 12px; line-height: 1.55; }
-.votes { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px; margin: 12px 0 8px; }
-.votes i { aspect-ratio: 1; border-radius: 50%; animation: dot .5s ease both; }
-@keyframes dot { from { opacity: 0; transform: scale(.2); } }
-.vlegend { display: flex; gap: 18px; color: #C9CFE6; font-size: .92rem; flex-wrap: wrap; }
-.vlegend b { font-family: 'JetBrains Mono', monospace; }
-.path { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.stepr { display: flex; align-items: center; gap: 12px; border-radius: 14px; padding: 12px 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); animation: pop .4s ease both; }
-.stepr .k { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #070B1A; background: #22D3EE; border-radius: 999px; padding: 3px 10px; font-weight: 700; }
-.stepr .t { color: #E8EBF7; font-size: .98rem; }
-.stepr .t b { font-family: 'JetBrains Mono', monospace; }
-.leaf { border-radius: 16px; padding: 14px 18px; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; color: #070B1A; animation: pop .4s ease both; }
+.chap { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.chap .no { font-size: .82rem; font-weight: 600; color: #B42318; white-space: nowrap; }
+.chap .q { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.3rem; font-weight: 700; color: #1F2430; }
+.ans { border-radius: 6px; padding: 12px 16px; margin: 10px 0 6px; font-size: .97rem; line-height: 1.6; color: #1F2430; }
+.ans.ok { background: #EEF6F0; border: 1px solid #B9D8C1; }
+.ans.no { background: #FBEEEC; border: 1px solid #EBC3BD; }
+.prog { display: flex; gap: 6px; margin: 2px 0 6px; }
+.prog span { flex: 1; height: 6px; border-radius: 3px; background: #E7E4DC; }
+.prog span.on { background: #9AA0AC; }
+.prog span.ok { background: #3B7D4F; }
+.prog-l { font-size: .86rem; color: #5B6070; margin-bottom: 18px; }
+.final { text-align: center; padding: 22px 20px; }
+.final .big { font-family: 'Source Serif 4', Georgia, serif; font-size: 2.6rem; font-weight: 700; color: #1F2430; line-height: 1.1; }
+.final .d { color: #4A4F5C; margin-top: 6px; font-size: 1rem; }
+.why-h { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #1F2430; margin-bottom: 4px; }
+.why-s { color: #5B6070; font-size: .94rem; margin-bottom: 12px; line-height: 1.6; }
+.votes { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin: 12px 0 10px; }
+.votes i { aspect-ratio: 1; border-radius: 50%; }
+.vlegend { display: flex; gap: 18px; color: #4A4F5C; font-size: .9rem; flex-wrap: wrap; align-items: center; }
+.vlegend b { color: #1F2430; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.path { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.stepr { display: flex; align-items: center; gap: 12px; border: 1px solid #E3E1DA; border-radius: 6px; padding: 10px 14px; background: #FFFFFF; }
+.stepr .k { font-size: .8rem; font-weight: 600; color: #5B6070; white-space: nowrap; }
+.stepr .t { color: #1F2430; font-size: .96rem; }
+.leaf { border-radius: 6px; padding: 12px 16px; font-weight: 600; color: #FFFFFF; }
 </style>
 """
 
@@ -322,22 +262,22 @@ def ulangi_cerita():
 
 def bab(no, pertanyaan, opsi, benar, tampil, insight):
     with st.container(key=f"kartu_bab{no}"):
-        html(f'<div class="chap"><span class="no">BAB {no}</span><span class="q">{pertanyaan}</span></div>')
+        html(f'<div class="chap"><span class="no">Pertanyaan {no}</span><span class="q">{pertanyaan}</span></div>')
         terbuka = st.session_state.get(f"open_{no}", False)
         pilih = st.radio("Tebakanmu", opsi, index=None, key=f"tebak_{no}", horizontal=True,
                          disabled=terbuka, label_visibility="collapsed")
         if not terbuka:
-            st.button("🔓 Lihat jawabannya", key=f"btn_{no}", on_click=buka, args=(no,), disabled=pilih is None)
+            st.button("Lihat jawabannya", key=f"btn_{no}", on_click=buka, args=(no,), disabled=pilih is None)
             return
         ok = pilih == benar
-        html(f'<div class="ans {"ok" if ok else "no"}"><span class="ic">{"🎯" if ok else "🤯"}</span>'
+        html(f'<div class="ans {"ok" if ok else "no"}">'
              f'<div><b>{"Yes, tebakanmu benar!" if ok else "Waduh, meleset!"}</b> Jawaban yang tepat adalah <b>{benar}</b>. {insight}</div></div>')
         tampil()
 
 
 with tab_story:
     html(STORY_CSS)
-    html('<div class="eyebrow">// STORY MODE</div><div class="sec">Coba tebak dulu, baru lihat datanya</div>'
+    html('<div class="sec">Coba tebak dulu, baru lihat datanya</div>'
          '<div class="sub">Sebelum melihat grafiknya, coba tebak dulu jawabannya. Ada lima pertanyaan dari data 296 pasien, dan beberapa jawabannya mungkin bikin kamu kaget.</div>')
     if df is None:
         st.warning("File output/dataset_bersih.xlsx tidak ditemukan.")
@@ -352,7 +292,8 @@ with tab_story:
                 status.append("ok" if st.session_state.get(f"tebak_{i}") == st.session_state.get(f"kunci_{i}") else "on")
             else:
                 status.append("")
-        html('<div class="prog">' + "".join(f'<span class="{s}"></span>' for s in status) + '</div>')
+        html('<div class="prog">' + "".join(f'<span class="{s}"></span>' for s in status) + '</div>'
+             f'<div class="prog-l">{sum(1 for x in status if x)} dari {total_bab} pertanyaan sudah dijawab</div>')
 
         # Bab 1: komposisi kelas
         pct = d["output"].mean()
@@ -363,9 +304,9 @@ with tab_story:
         def tampil1():
             hit = d["kelas"].value_counts().reindex(["Resiko tinggi", "Resiko rendah"])
             fig = go.Figure(go.Pie(labels=hit.index, values=hit.values, hole=.68, sort=False,
-                                   marker=dict(colors=[PINK, CYAN], line=dict(color=BG, width=4)),
+                                   marker=dict(colors=[PINK, CYAN], line=dict(color="#FFFFFF", width=3)),
                                    textinfo="percent", insidetextorientation="horizontal",
-                                   textfont=dict(size=15, color=BG, family="Sora")))
+                                   textfont=dict(size=15, color="#FFFFFF", family="Inter")))
             st.plotly_chart(gaya(fig, 320), width="stretch")
         bab(1, f"Kira-kira, berapa persen dari {len(d)} pasien yang beresiko tinggi?", list(opsi1), b1, tampil1,
             f"Tepatnya {pct:.1%}. Proporsi kedua kelas cukup seimbang, jadi kami tidak perlu menyeimbangkan data dengan teknik seperti oversampling.")
@@ -409,7 +350,7 @@ with tab_story:
         def tampil4():
             s = pd.Series(nilai_v).sort_values()
             fig = go.Figure(go.Bar(x=s.values, y=[f"{NAMA[c]} ({c})" for c in s.index], orientation="h",
-                                   marker=dict(color=[CYAN if c == b4 else "rgba(255,255,255,.18)" for c in s.index], cornerradius=8),
+                                   marker=dict(color=[CYAN if c == b4 else "#D9D6CE" for c in s.index], cornerradius=8),
                                    text=[f"{v:.3f}" for v in s.values], textposition="outside", cliponaxis=False))
             fig.update_xaxes(range=[0, .65], title="Cramer's V (kekuatan hubungan dengan target)")
             st.plotly_chart(gaya(fig, 300), width="stretch")
@@ -443,8 +384,8 @@ with tab_story:
             pesan = ("Keren, intuisimu hampir setajam model!" if benar_n >= 4 else
                      "Lumayan! Data memang sering bikin kejutan." if benar_n >= 2 else
                      "Banyak plot twist-nya, kan? Justru karena itulah analisis data diperlukan.")
-            html(f'<div class="glass final"><div class="big grad">{benar_n}/{total_bab}</div><div class="d">{pesan}</div></div>')
-        st.button("↺ Main lagi dari awal", on_click=ulangi_cerita)
+            html(f'<div class="card final"><div class="big">{benar_n}/{total_bab}</div><div class="d">{pesan}</div></div>')
+        st.button("Main lagi dari awal", on_click=ulangi_cerita)
 
 
 # -------------------------------------------------------------------- Eksplorasi
@@ -454,7 +395,7 @@ with tab2:
     else:
         d = df.copy()
         d["kelas"] = d["output"].map({0: "Resiko rendah", 1: "Resiko tinggi"})
-        html('<div class="eyebrow">// EKSPLORASI INTERAKTIF</div><div class="sec">Yuk, lihat datanya lebih dekat</div>'
+        html('<div class="sec">Yuk, lihat datanya lebih dekat</div>'
              '<div class="sub">Pilih variabel yang ingin kamu lihat, lalu arahkan kursor ke grafik untuk melihat detail angkanya.</div>')
 
         k1, k2 = st.columns([1, 1.7], gap="large")
@@ -462,10 +403,10 @@ with tab2:
             with st.container(key="kartu_donut"):
                 hit = d["kelas"].value_counts().reindex(["Resiko tinggi", "Resiko rendah"])
                 fig = go.Figure(go.Pie(labels=hit.index, values=hit.values, hole=.7, sort=False,
-                                       marker=dict(colors=[PINK, CYAN], line=dict(color=BG, width=4)),
-                                       textinfo="percent", textfont=dict(size=15, color=BG, family="Sora")))
+                                       marker=dict(colors=[PINK, CYAN], line=dict(color="#FFFFFF", width=3)),
+                                       textinfo="percent", textfont=dict(size=15, color="#FFFFFF", family="Inter")))
                 fig.add_annotation(text=f"<b style='font-size:30px'>{len(d)}</b><br>pasien", showarrow=False,
-                                   font=dict(family="Sora", size=15, color=TXT))
+                                   font=dict(family="Source Serif 4", size=15, color=TXT))
                 st.plotly_chart(gaya(fig, 420, "Komposisi kelas"), width="stretch")
         with k2:
             with st.container(key="kartu_violin"):
@@ -486,7 +427,7 @@ with tab2:
                 fig = go.Figure(go.Bar(x=kor.values, y=[f"{NAMA[i]} ({i})" for i in kor.index], orientation="h",
                                        marker=dict(color=[PINK if x > 0 else CYAN for x in kor.values], cornerradius=8),
                                        text=[f"{x:+.2f}" for x in kor.values], textposition="outside", cliponaxis=False))
-                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target (pink = searah, biru = berlawanan)")
+                fig.update_xaxes(range=[-0.65, 0.65], title="Korelasi dengan target (merah = searah, biru = berlawanan)")
                 st.plotly_chart(gaya(fig, 470, "Variabel mana yang paling berkorelasi dengan target?"), width="stretch")
         with k4:
             with st.container(key="kartu_kategori"):
@@ -500,7 +441,7 @@ with tab2:
                 fig.update_yaxes(tickformat=".0%", range=[0, 1.15], title="Proporsi resiko tinggi")
                 st.plotly_chart(gaya(fig, 380, "Proporsi pasien resiko tinggi di tiap kategori"), width="stretch")
 
-        with st.expander("🔍 Lihat heatmap korelasi lengkap dan dataset bersih"):
+        with st.expander("Lihat heatmap korelasi lengkap dan dataset bersih"):
             kor_all = d[NUM_ALL + CAT_ALL + ["output"]].corr()
             fig = go.Figure(go.Heatmap(z=kor_all.values, x=kor_all.columns, y=kor_all.index, zmin=-1, zmax=1,
                                        colorscale=[[0, CYAN], [.5, PANEL], [1, PINK]], xgap=2, ygap=2,
@@ -511,7 +452,7 @@ with tab2:
 
 # ------------------------------------------------------------------------- Model
 with tab3:
-    html('<div class="eyebrow">// ADU MODEL</div><div class="sec">Jadi, model mana yang terbaik?</div>'
+    html('<div class="sec">Jadi, model mana yang terbaik?</div>'
          '<div class="sub">Pemenangnya kami tentukan dari nested cross validation di data latih. Alasannya sederhana: hasilnya lebih stabil dibanding satu kali pengujian pada 60 pasien.</div>')
     if nested is not None:
         juara = nested["f1"].idxmax()
@@ -523,11 +464,11 @@ with tab3:
             w = WARNA_MODEL[nama]
             bars = "".join(
                 f'<div class="bar"><div class="lb"><span>{lbl}</span><b>{r[k]:.3f}</b></div>'
-                f'<div class="track"><div class="fill" style="width:{r[k]*100:.1f}%;background:linear-gradient(90deg,{w},{w}88);animation-delay:{i*.12:.2f}s"></div></div></div>'
+                f'<div class="track"><div class="fill" style="width:{r[k]*100:.1f}%;background:{w}"></div></div></div>'
                 for i, (lbl, k) in enumerate([("F1", "f1"), ("ROC-AUC", "roc_auc"), ("Recall", "recall"), ("Accuracy", "accuracy")]) if k in r)
             menang = nama == juara
-            kartu += (f'<div class="glass score{" win" if menang else ""}">{"<span class=crown>JUARA</span>" if menang else ""}'
-                      f'<div class="nm" style="color:{w}">{nama}</div>{bars}</div>')
+            kartu += (f'<div class="card score{" win" if menang else ""}"><div class="top">'
+                      f'<div class="nm" style="color:{w}">{nama}</div>{"<span class=best>Terbaik</span>" if menang else ""}</div>{bars}</div>')
         html(f'<div class="cards c3">{kartu}</div>')
         st.write("")
 
@@ -541,10 +482,10 @@ with tab3:
                     vals = [nested.loc[nama, m] for m in met]
                     fig.add_trace(go.Scatterpolar(r=vals + vals[:1], theta=[lbl[m] for m in met] + [lbl[met[0]]],
                                                   name=nama, fill="toself", line=dict(color=WARNA_MODEL.get(nama, TXT), width=3),
-                                                  opacity=.75))
+                                                  opacity=.55))
                 fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)",
-                                             radialaxis=dict(range=[.75, .95], gridcolor="rgba(255,255,255,.1)", tickfont=dict(size=10), angle=90),
-                                             angularaxis=dict(gridcolor="rgba(255,255,255,.1)", tickfont=dict(size=13, color=TXT))))
+                                             radialaxis=dict(range=[.75, .95], gridcolor="#E2DFD8", tickfont=dict(size=10), angle=90),
+                                             angularaxis=dict(gridcolor="#E2DFD8", tickfont=dict(size=13, color=TXT))))
                 st.plotly_chart(gaya(fig, 440, "Radar nested CV"), width="stretch")
         with k2:
             with st.container(key="kartu_dumbbell"):
@@ -554,13 +495,13 @@ with tab3:
                         if nama in nested.index and nama in uji.index:
                             a, b = nested.loc[nama, "f1"], uji.loc[nama, "F1"]
                             fig.add_trace(go.Scatter(x=[b, a], y=[nama, nama], mode="lines", showlegend=False,
-                                                     line=dict(color="rgba(255,255,255,.25)", width=6)))
+                                                     line=dict(color="#CFCBC2", width=6)))
                     for lab, src, col, sym in [("Nested CV (236 pasien)", nested["f1"], CYAN, "circle"),
                                                ("Data uji (60 pasien)", uji["F1"], PINK, "diamond")]:
                         fig.add_trace(go.Scatter(x=src.values, y=src.index, mode="markers+text", name=lab,
                                                  marker=dict(size=20, color=col, symbol=sym, line=dict(color=BG, width=2)),
                                                  text=[f"{x:.3f}" for x in src.values], textposition="top center",
-                                                 textfont=dict(color=col, family="JetBrains Mono")))
+                                                 textfont=dict(color=col, family="Inter")))
                     fig.update_xaxes(range=[.72, .9], title="F1-score")
                     st.plotly_chart(gaya(fig, 440, "F1: nested CV vs data uji"), width="stretch")
                     st.caption("Skor di data uji memang turun, tapi selisih antarmodelnya cuma 1 sampai 2 pasien. Di data uji, satu pasien setara dengan sekitar 1,7% accuracy.")
@@ -569,15 +510,15 @@ with tab3:
         with st.container(key="kartu_ranking"):
             r = ranking.reset_index().rename(columns={ranking.index.name or "index": "fitur"}).sort_values("rata_rata", ascending=False)
             fig = go.Figure(go.Bar(x=r["rata_rata"], y=[f"{NAMA.get(f, f)} ({f})" for f in r["fitur"]], orientation="h",
-                                   marker=dict(color=[CYAN if f in fitur else "rgba(255,255,255,.14)" for f in r["fitur"]], cornerradius=8),
+                                   marker=dict(color=[CYAN if f in fitur else "#E2DFD8" for f in r["fitur"]], cornerradius=8),
                                    text=["dipakai" if f in fitur else "" for f in r["fitur"]], textposition="inside",
-                                   insidetextfont=dict(color=BG, family="JetBrains Mono")))
+                                   insidetextfont=dict(color="#FFFFFF", family="Inter")))
             fig.update_xaxes(title="Rata-rata ranking: semakin pendek semakin penting")
             st.plotly_chart(gaya(fig, 470, "Hasil seleksi fitur: 7 fitur terpilih"), width="stretch")
 
 # --------------------------------------------------------------- Simulasi Live
 with tab4:
-    html('<div class="eyebrow">// SIMULASI LIVE</div><div class="sec">Coba sendiri, yuk!</div>'
+    html('<div class="sec">Coba sendiri, yuk!</div>'
          '<div class="sub">Atur nilai klinis pasien di sebelah kiri. Tanpa perlu menekan tombol apa pun, model akan langsung menghitung ulang hasilnya.</div>')
 
     def info_kol(col, lo, hi, med):
@@ -596,9 +537,9 @@ with tab4:
             lo, hi, med = info_kol(f, 0, 600, 100)
             BAWAAN[f] = round(med, 1) if f == "oldpeak" else int(med)
     PROFIL = {
-        "🧑 Pasien A": {"caa": 0, "thall": 2, "thalachh": 172, "oldpeak": 0.0, "cp": 2, "exng": 0, "chol": 230},
-        "🧓 Pasien B": {"caa": 2, "thall": 3, "thalachh": 125, "oldpeak": 2.6, "cp": 0, "exng": 1, "chol": 285},
-        "↺ Median data": BAWAAN,
+        "Contoh pasien A": {"caa": 0, "thall": 2, "thalachh": 172, "oldpeak": 0.0, "cp": 2, "exng": 0, "chol": 230},
+        "Contoh pasien B": {"caa": 2, "thall": 3, "thalachh": 125, "oldpeak": 2.6, "cp": 0, "exng": 1, "chol": 285},
+        "Kembali ke nilai median": BAWAAN,
     }
     for f, v in BAWAAN.items():
         st.session_state.setdefault(f"sim_{f}", v)
@@ -643,7 +584,6 @@ with tab4:
     peluang = float(model.predict_proba(X_baru)[0, 1])
     tinggi = int(model.predict(X_baru)[0]) == 1
     warna = PINK if tinggi else LIME
-    kecepatan = round(2.6 - 1.7 * peluang, 2)
 
     with kanan:
         persen = []
@@ -654,19 +594,21 @@ with tab4:
         pesan = ("Pola klinis pasien ini mirip dengan pasien beresiko tinggi di dataset. Sebaiknya segera dikonsultasikan ke tenaga medis."
                  if tinggi else "Pola klinis pasien ini lebih mirip dengan pasien beresiko rendah di dataset. Meski begitu, tetap jaga pola hidup sehat, ya.")
         html(f"""
-<div class="glass verdict" style="border-color:{warna}66;box-shadow:0 0 50px {warna}22, 0 20px 60px rgba(0,0,0,.35)">
-<div class="mon-top"><span>HASIL · {info['nama_model'].upper()}</span><span><b style="color:{warna}">●</b> LIVE</span></div>
-{layar_ekg(warna, kecepatan)}
-<div class="lab">PROBABILITAS RESIKO TINGGI</div>
-<div class="res" style="color:{warna}">{peluang:.0%} · {"Resiko tinggi" if tinggi else "Resiko rendah"}</div>
+<div class="card verdict" style="border-top:4px solid {warna}">
+<div class="lab">Hasil prediksi {info['nama_model']}</div>
+<div class="res" style="color:{warna}">{"Resiko tinggi" if tinggi else "Resiko rendah"}</div>
+<div class="lab">Probabilitas resiko tinggi: <b>{peluang:.0%}</b></div>
+<div class="pbar"><i style="width:{peluang * 100:.0f}%;background:{warna}"></i></div>
 <div class="d">{pesan}</div>
-<div class="pct">{''.join(persen)}</div><div class="d" style="margin-top:14px;font-size:.92rem;color:#9AA3C7">🧠 Penasaran kenapa hasilnya begini? Cek tab <b>Kenapa?</b></div>
+<div class="pct">{''.join(persen)}</div>
+<div class="d" style="margin-top:14px;font-size:.9rem;color:#5B6070">Penasaran kenapa hasilnya begini? Cek tab <b>Kenapa?</b></div>
 </div>
 """)
+
         with st.container(key="kartu_whatif"):
             num_fitur = [x for x in fitur if x in NUM_ALL]
             if num_fitur:
-                pilih = st.selectbox("🔮 Kalau nilai ini diubah, apa yang terjadi?", num_fitur, format_func=lambda c: f"{NAMA[c]} ({c})")
+                pilih = st.selectbox("Kalau nilai ini diubah, apa yang terjadi?", num_fitur, format_func=lambda c: f"{NAMA[c]} ({c})")
                 lo, hi, _ = info_kol(pilih, 0, 600, 100)
                 grid = np.linspace(lo, hi, 60)
                 X_grid = pd.concat([X_baru] * len(grid), ignore_index=True)
@@ -675,7 +617,7 @@ with tab4:
                 fig = go.Figure()
                 fig.add_hrect(y0=.5, y1=1, fillcolor=PINK, opacity=.07, line_width=0)
                 fig.add_trace(go.Scatter(x=grid, y=kurva, mode="lines", line=dict(color=CYAN, width=4, shape="spline"),
-                                         fill="tozeroy", fillcolor="rgba(34,211,238,.12)", name="Probabilitas",
+                                         fill="tozeroy", fillcolor="rgba(46,111,149,.10)", name="Probabilitas",
                                          hovertemplate=f"{NAMA[pilih]} %{{x:.1f}}<br>Resiko %{{y:.0%}}<extra></extra>"))
                 fig.add_trace(go.Scatter(x=[masukan[pilih]], y=[peluang], mode="markers", name="Pasien ini",
                                          marker=dict(size=18, color=warna, line=dict(color=BG, width=3))))
@@ -683,25 +625,25 @@ with tab4:
                 fig.update_xaxes(title=f"{NAMA[pilih]} {SATUAN.get(pilih, '')}".strip())
                 fig.update_layout(showlegend=False)
                 st.plotly_chart(gaya(fig, 320), width="stretch")
-                st.caption("Nilai lainnya dibuat tetap, hanya variabel yang dipilih yang digeser. Area pink menandakan zona resiko tinggi.")
+                st.caption("Nilai lainnya dibuat tetap, hanya variabel yang dipilih yang digeser. Area berwarna merah muda menandakan zona resiko tinggi.")
     st.caption("Hasil ini merupakan simulasi berbasis model statistik dan bukan diagnosis medis.")
 
 # ---------------------------------------------------------------------- Kenapa?
 with tab_why:
     html(STORY_CSS)
-    html('<div class="eyebrow">// BEDAH KEPUTUSAN MODEL</div><div class="sec">Kenapa model memutuskan begitu?</div>'
-         '<div class="sub">Bagian ini membedah data pasien yang sedang kamu atur di tab Simulasi Live. Kalau ingin mencoba pasien lain, ubah nilainya di sana lalu kembali ke sini.</div>')
+    html('<div class="sec">Kenapa model memutuskan begitu?</div>'
+         '<div class="sub">Bagian ini membedah data pasien yang sedang kamu atur di tab Simulasi. Kalau ingin mencoba pasien lain, ubah nilainya di sana lalu kembali ke sini.</div>')
 
     ringkas = " · ".join(f"{k} = {v:g}" for k, v in masukan.items())
-    html(f'<div class="glass" style="padding:16px 20px;margin-bottom:22px;font-family:JetBrains Mono,monospace;font-size:.9rem;color:#C9CFE6">'
-         f'PASIEN SAAT INI → {ringkas} &nbsp;|&nbsp; <span style="color:{warna}">resiko tinggi {peluang:.0%}</span></div>')
+    html(f'<div class="card" style="padding:14px 18px;margin-bottom:20px;font-size:.92rem;color:#4A4F5C">'
+         f'<b>Pasien saat ini:</b> {ringkas} &nbsp;|&nbsp; <span style="color:{warna}">resiko tinggi {peluang:.0%}</span></div>')
 
     k1, k2 = st.columns([1.1, 1], gap="large")
     with k1:
         with st.container(key="kartu_kontrib"):
             html('<div class="why-h">Fitur mana yang paling berpengaruh?</div>'
                  '<div class="why-s">Gimana cara mengukurnya? Setiap fitur pasien ini kami ganti satu per satu dengan nilai seluruh pasien di data, lalu kami lihat seberapa jauh probabilitasnya berubah. '
-                 'Batang pink berarti fitur tersebut menaikkan resiko, sedangkan batang biru menurunkannya.</div>')
+                 'Batang merah berarti fitur tersebut menaikkan resiko, sedangkan batang biru menurunkannya.</div>')
             if df is not None:
                 basis = df[fitur].reset_index(drop=True)
                 kontrib = {}
@@ -713,12 +655,12 @@ with tab_why:
                 fig = go.Figure(go.Bar(
                     x=s.values * 100, y=[f"{NAMA.get(f, f)} = {masukan[f]:g}" for f in s.index], orientation="h",
                     marker=dict(color=[PINK if v > 0 else CYAN for v in s.values], cornerradius=8),
-                    text=[f"{v * 100:+.1f} poin" for v in s.values], textposition="outside", cliponaxis=False,
+                    text=[f"{v * 100:+.1f}" for v in s.values], textposition="outside", cliponaxis=False,
                     hovertemplate="%{y}<br>pengaruh %{x:+.1f} poin persen<extra></extra>"))
-                lim = max(5, float(np.abs(s.values).max() * 100) * 1.5)
+                lim = max(5, float(np.abs(s.values).max() * 100) * 1.8)
                 fig.update_yaxes(ticksuffix="   ")
-                fig.update_xaxes(range=[-lim, lim], title="Perubahan probabilitas resiko tinggi (poin persen)", zeroline=True,
-                                 zerolinecolor="rgba(255,255,255,.35)")
+                fig.update_xaxes(range=[-lim, lim], title="Perubahan probabilitas (poin persen)", zeroline=True,
+                                 zerolinecolor="#9A9A9A")
                 st.plotly_chart(gaya(fig, 400), width="stretch")
                 top = s.abs().idxmax()
                 arah = "menaikkan" if s[top] > 0 else "menurunkan"
@@ -735,11 +677,11 @@ with tab_why:
                 cond = [float(t.predict_proba(arr)[0, -1]) for t in model.estimators_]
                 n_hi = sum(1 for c in cond if c > .5)
                 titik = "".join(
-                    f'<i style="background:{PINK if c > .5 else CYAN};opacity:{.45 + .55 * abs(c - .5) * 2:.2f};animation-delay:{(j % 40) * 12}ms"></i>'
+                    f'<i style="background:{PINK if c > .5 else CYAN};opacity:{.45 + .55 * abs(c - .5) * 2:.2f}"></i>'
                     for j, c in enumerate(cond))
                 html(f'<div class="votes">{titik}</div>'
-                     f'<div class="vlegend"><span><span style="color:{PINK}">●</span> condong resiko tinggi: <b>{n_hi}</b></span>'
-                     f'<span><span style="color:{CYAN}">●</span> condong resiko rendah: <b>{len(cond) - n_hi}</b></span>'
+                     f'<div class="vlegend"><span><span class="sw" style="background:{PINK}"></span>condong resiko tinggi: <b>{n_hi}</b></span>'
+                     f'<span><span class="sw" style="background:{CYAN}"></span>condong resiko rendah: <b>{len(cond) - n_hi}</b></span>'
                      f'<span>dari <b>{len(cond)}</b> pohon</span></div>')
                 st.caption("Probabilitas akhirnya adalah rata-rata keyakinan semua pohon. Makin pudar warna titiknya, makin ragu pohon tersebut.")
             else:
@@ -757,16 +699,16 @@ with tab_why:
                 fi, thr = pohon.feature[node], pohon.threshold[node]
                 nama_f = fitur[fi]
                 kiri = x[fi] <= thr
-                langkah.append(f'<div class="stepr" style="animation-delay:{len(langkah) * 90}ms"><span class="k">TANYA {len(langkah) + 1}</span>'
+                langkah.append(f'<div class="stepr"><span class="k">Langkah {len(langkah) + 1}</span>'
                                f'<span class="t">Apakah <b>{nama_f}</b> ≤ <b>{thr:.2f}</b>? Pasien punya <b>{x[fi]:g}</b> → '
-                               f'<b style="color:{LIME if kiri else AMBER}">{"ya" if kiri else "tidak"}</b></span></div>')
+                               f'<b>{"ya" if kiri else "tidak"}</b></span></div>')
                 node = pohon.children_left[node] if kiri else pohon.children_right[node]
             v = pohon.value[node][0]
             p_leaf = float(v[-1] / v.sum()) if v.sum() > 0 else 0.0
             warna_leaf = PINK if p_leaf > .5 else CYAN
             html('<div class="path">' + "".join(langkah) +
-                 f'<div class="leaf" style="background:{warna_leaf};animation-delay:{len(langkah) * 90}ms">'
+                 f'<div class="leaf" style="background:{warna_leaf}">'
                  f'Keputusan pohon #{no}: {p_leaf:.0%} pasien serupa beresiko tinggi → {"Resiko tinggi" if p_leaf > .5 else "Resiko rendah"}</div></div>')
 
 
-html('<div class="foot">Dibuat dengan ♥ oleh Kelompok 1 · Final Project Data Mining dan Visualisasi C</div>')
+html('<div class="foot">Kelompok 1 · Final Project Data Mining dan Visualisasi · Kelas C</div>')
