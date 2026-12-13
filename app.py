@@ -247,6 +247,35 @@ html(CSS)
 # ------------------------------------------------------------------------- hero
 n_pasien = len(df) if df is not None else 296
 auc_uji = info["metrik_uji"].get("ROC-AUC", 0)
+pct_hi = float(df["output"].mean()) if df is not None else 0.541
+
+html("""
+<style>
+.hero { background-image: radial-gradient(560px 280px at 95% 5%, rgba(96,165,250,.16), transparent 70%),
+  radial-gradient(460px 260px at 2% 0%, rgba(244,63,94,.13), transparent 70%),
+  radial-gradient(#1E1E24 1px, transparent 1px) !important;
+  background-size: auto, auto, 18px 18px !important; background-position: 0 0, 0 0, -9px -9px !important; }
+.hero .t .b { color: #60A5FA; }
+.chip.blue { background: rgba(96,165,250,.12) !important; border-color: rgba(96,165,250,.35) !important; color: #93C5FD !important; }
+.chip.blue .dot { background: #60A5FA; box-shadow: 0 0 8px #60A5FA; }
+.team .chip svg { color: #60A5FA; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.vital.r .v { color: #FB7185 !important; }
+.vital.b .v { color: #93C5FD !important; }
+.ecgbox { position: relative; }
+.ecgbox .p2 { stroke: #60A5FA; opacity: .85; filter: drop-shadow(0 0 4px rgba(96,165,250,.6)) !important; }
+.lgd { display: flex; gap: 14px; font-size: .8rem; color: #A1A1AA; }
+.lgd span { display: inline-flex; align-items: center; gap: 6px; }
+.lgd i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mixbox { border: 1px solid #1E1E24; background: #0E0E11; border-radius: 12px; padding: 12px 14px; }
+.mixbox .k { font-size: .78rem; color: #A1A1AA; font-weight: 500; }
+.mix { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 10px; gap: 3px; }
+.mix i { display: block; height: 100%; border-radius: 999px; transform-origin: left; animation: grow 1s cubic-bezier(.2,.7,.2,1) .4s both; }
+.mixlab { display: flex; justify-content: space-between; font-size: .82rem; color: #A1A1AA; margin-top: 8px; }
+.mixlab b { font-family: 'Geist Mono', monospace !important; font-weight: 600; }
+</style>
+""")
+
 html(f"""
 <div class="navbar rise">
 <div class="logo"><span class="mk">{ikon("heart", 18)}</span>CardioScope</div>
@@ -254,18 +283,23 @@ html(f"""
 </div>
 <div class="card hero rise d1">
 <div>
-<span class="chip rose"><span class="dot"></span>Random Forest · ROC-AUC 0,918 (nested CV)</span>
-<div class="t">Baca resiko jantung <span>sebelum terlambat.</span></div>
+<div class="badges"><span class="chip rose"><span class="dot"></span>Random Forest · ROC-AUC 0,918 (nested CV)</span><span class="chip blue"><span class="dot"></span>{n_pasien} pasien · {len(fitur)} fitur klinis</span></div>
+<div class="t">Baca <span class="b">resiko jantung</span><br><span>sebelum terlambat.</span></div>
 <div class="s">Seberapa banyak sih yang bisa dibaca dari hasil pemeriksaan kesehatan rutin? CardioScope mencoba menjawabnya dengan Random Forest, model terbaik setelah kami bandingkan dengan Decision Tree dan KNN. Cukup isi tujuh data klinis, dan perkiraan resikonya langsung muncul.</div>
 <div class="team"><span class="chip">{ikon("users", 13)} Nur Habibah Putri Nastiti · 5003241158</span><span class="chip">Amanda Salsabiila Supriyatmo · 5003241174</span><span class="chip">Nanda Wardhana · 5003241205</span></div>
 </div>
 <div class="card panel">
 <div class="panel-h"><div><div class="lb">Model terpilih</div><div class="nm">Random Forest</div></div><span class="chip">200 pohon · 7 fitur</span></div>
-<div class="ecgbox"><svg viewBox="0 0 1220 180" preserveAspectRatio="none" aria-label="Ilustrasi garis rekam jantung"><path d="{ECG_PATH}" fill="none" stroke="#F43F5E" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div class="ecgbox"><svg viewBox="0 0 1220 180" preserveAspectRatio="none" aria-label="Ilustrasi garis rekam jantung"><path class="p2" d="{ECG_PATH}" fill="none" stroke-width="2" stroke-linejoin="round" transform="translate(0,28)"/><path d="{ECG_PATH}" fill="none" stroke="#F43F5E" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="vitals">
-<div class="vital"><div class="k">Pasien</div><div class="v"><span class="count" style="--to:{n_pasien}"></span></div></div>
+<div class="vital b"><div class="k">Pasien</div><div class="v"><span class="count" style="--to:{n_pasien}"></span></div></div>
 <div class="vital"><div class="k">Fitur dipakai</div><div class="v"><span class="count" style="--to:{len(fitur)}"></span></div></div>
-<div class="vital"><div class="k">ROC-AUC uji</div><div class="v">{auc_uji:.3f}</div></div>
+<div class="vital r"><div class="k">ROC-AUC uji</div><div class="v">{auc_uji:.3f}</div></div>
+</div>
+<div class="mixbox">
+<div class="panel-h"><span class="k">Komposisi pasien</span><span class="lgd"><span><i style="background:#F43F5E"></i>Resiko tinggi</span><span><i style="background:#60A5FA"></i>Resiko rendah</span></span></div>
+<div class="mix"><i style="width:{pct_hi * 100:.1f}%;background:#F43F5E"></i><i style="width:{(1 - pct_hi) * 100:.1f}%;background:#60A5FA"></i></div>
+<div class="mixlab"><span><b style="color:#FB7185">{pct_hi:.1%}</b> resiko tinggi</span><span><b style="color:#93C5FD">{1 - pct_hi:.1%}</b> resiko rendah</span></div>
 </div>
 </div>
 </div>
